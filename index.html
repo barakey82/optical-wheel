@@ -3,10 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#0d1017" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="גלגל האשליות" />
-  <title>גלגל האשליות — מהדורת אייפד ומובייל</title>
+  <title>גלגל האשליות — מובייל, אייפד וטאבלט</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <style>
@@ -42,6 +44,60 @@
       padding-bottom: env(safe-area-inset-bottom);
       padding-left: env(safe-area-inset-left);
       padding-right: env(safe-area-inset-right);
+    }
+
+    /* Side-by-side layout on tablets, desktops, AND landscape phones (Android & iPhone) */
+    .studio-main {
+      display: flex;
+      flex-direction: column;
+    }
+    .studio-aside {
+      width: 100%;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    .studio-tab-scroll {
+      max-height: 240px;
+    }
+
+    @media (min-width: 768px), (orientation: landscape) and (min-width: 520px) {
+      .studio-main {
+        flex-direction: row;
+      }
+      .studio-aside {
+        width: 340px;
+        height: 100%;
+        border-top: 0;
+        border-right: 1px solid rgba(255, 255, 255, 0.1);
+      }
+      .studio-tab-scroll {
+        max-height: none;
+        flex: 1 1 0%;
+        min-height: 0;
+      }
+    }
+
+    @media (min-width: 1024px) {
+      .studio-aside {
+        width: 390px;
+      }
+    }
+
+    /* Compact phone-landscape adjustments (short viewport height) */
+    @media (orientation: landscape) and (max-height: 500px) {
+      .studio-header {
+        padding-top: 4px !important;
+        padding-bottom: 4px !important;
+      }
+      .studio-subtitle {
+        display: none;
+      }
+      .studio-aside {
+        width: 315px;
+      }
+      .studio-spin-bar {
+        padding-top: 6px !important;
+        padding-bottom: 6px !important;
+      }
     }
 
     @media (min-width: 768px) {
@@ -148,14 +204,14 @@
 <body class="flex flex-col h-dvh w-full overflow-hidden">
 
   <!-- Top Bar -->
-  <header class="shrink-0 flex items-center justify-between px-3 py-2 bg-[#131824] border-b border-white/10 gap-2 z-20">
+  <header class="studio-header shrink-0 flex items-center justify-between px-3 py-2 bg-[#131824] border-b border-white/10 gap-2 z-20">
     <div class="flex items-center gap-2 min-w-0">
       <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-sky-400 to-indigo-500 flex items-center justify-center shadow-lg shadow-sky-500/20 shrink-0">
         <i data-lucide="disc-3" class="w-5 h-5 text-slate-950"></i>
       </div>
       <div class="leading-tight truncate">
         <h1 class="text-sm sm:text-base font-bold tracking-tight text-white truncate">גלגל האשליות</h1>
-        <p class="text-[10px] sm:text-xs text-slate-400 truncate">מהדורת אייפד ומובייל • תמיכה ב-Apple Pencil</p>
+        <p class="studio-subtitle text-[10px] sm:text-xs text-slate-400 truncate">מותאם למובייל, אייפד וטאבלט • רוחבי ואנכי</p>
       </div>
     </div>
 
@@ -179,8 +235,8 @@
     </div>
   </header>
 
-  <!-- Main Workspace: Responsive Flex (Column on Phone, Side-by-Side Studio on iPad/Tablet/Desktop) -->
-  <main class="flex-1 min-h-0 flex flex-col md:flex-row overflow-hidden">
+  <!-- Main Workspace: Adapts automatically to Portrait & Landscape on Phone, Tablet, iPad & Desktop -->
+  <main class="studio-main flex-1 min-h-0 overflow-hidden">
 
     <!-- Wheel Stage -->
     <section id="stageContainer" class="relative flex-1 min-h-0 flex items-center justify-center p-2 sm:p-4 bg-[radial-gradient(circle_at_center,_#1a2233_0%,_#0d1017_75%)] overflow-hidden">
@@ -204,11 +260,11 @@
       <div id="toast" class="pointer-events-none opacity-0 translate-y-2 transition-all duration-200 absolute bottom-3 left-1/2 -translate-x-1/2 px-3.5 py-1.5 rounded-full bg-slate-900/95 border border-sky-400/40 text-sky-200 text-xs font-medium shadow-xl whitespace-nowrap z-30"></div>
     </section>
 
-    <!-- Control Dock (Bottom on Phone, Spacious Side Panel on iPad & Desktop) -->
-    <aside class="shrink-0 w-full md:w-[350px] lg:w-[390px] xl:w-[410px] bg-[#141925] border-t md:border-t-0 md:border-r border-white/10 flex flex-col z-10">
+    <!-- Control Dock (Bottom in Phone Portrait, Side Panel in Landscape & Tablet/iPad) -->
+    <aside class="studio-aside shrink-0 bg-[#141925] flex flex-col z-10">
 
       <!-- Always-Visible Spin Bar -->
-      <div class="px-3 py-2.5 bg-[#192030] border-b border-white/10 flex flex-col gap-2">
+      <div class="studio-spin-bar px-3 py-2.5 bg-[#192030] border-b border-white/10 flex flex-col gap-2">
         <div class="flex items-center gap-2">
           <button id="btnPlayPause" type="button" class="flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 active:scale-95 text-slate-950 font-bold text-xs sm:text-sm shadow-lg shadow-sky-500/25 transition shrink-0 min-w-[92px]">
             <i id="playIcon" data-lucide="play" class="w-4 h-4 fill-current"></i>
@@ -251,7 +307,7 @@
       </div>
 
       <!-- Tab Panels -->
-      <div class="px-3 pb-3 pt-1 overflow-y-auto max-h-[235px] sm:max-h-[260px] md:max-h-none md:flex-1 no-scrollbar">
+      <div class="studio-tab-scroll px-3 pb-3 pt-1 overflow-y-auto no-scrollbar">
 
         <!-- PANEL 1: FREEHAND DRAW -->
         <div id="panelDraw" class="flex flex-col gap-2.5">
@@ -284,6 +340,17 @@
               </label>
             </div>
             <div id="drawColors" class="grid grid-cols-8 gap-1.5 justify-items-center py-0.5"></div>
+          </div>
+
+          <!-- Wheel Background Color (Non-destructive!) -->
+          <div class="flex items-center justify-between gap-2 bg-slate-900/50 px-2.5 py-1.5 rounded-xl border border-white/10">
+            <span class="text-xs text-slate-300 shrink-0">צבע הגלגל:</span>
+            <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+              <div id="wheelColorQuick" class="flex items-center gap-1.5"></div>
+              <label title="בחר כל צבע לגלגל" class="flex items-center gap-1 cursor-pointer text-[11px] text-sky-300 hover:text-sky-200 shrink-0 mr-0.5">
+                <input id="customWheelColorDraw" type="color" value="#f8fafc" class="w-6 h-6 rounded-full border border-white/30 bg-transparent cursor-pointer p-0" />
+              </label>
+            </div>
           </div>
 
           <!-- Radial Symmetry -->
@@ -402,12 +469,15 @@
           </div>
 
           <!-- Disc Surface Color -->
-          <div class="flex items-center justify-between gap-2 bg-slate-900/50 px-2.5 py-1.5 rounded-xl border border-white/10">
-            <span class="text-[11px] text-slate-400 shrink-0">משטח הגלגל:</span>
-            <div id="surfaceGroup" class="flex items-center gap-1.5">
-              <button type="button" data-surface="#f8fafc" class="pill-btn active px-2.5 py-1 rounded-lg border border-white/10 text-[11px]">לוח לבן</button>
-              <button type="button" data-surface="#f5efe6" class="pill-btn px-2.5 py-1 rounded-lg border border-white/10 text-[11px] text-slate-300">קרם</button>
-              <button type="button" data-surface="#111827" class="pill-btn px-2.5 py-1 rounded-lg border border-white/10 text-[11px] text-slate-300">שחור</button>
+          <div class="flex items-center justify-between gap-2 bg-slate-900/50 px-2.5 py-2 rounded-xl border border-white/10">
+            <span class="text-[11px] text-slate-400 shrink-0">צבע משטח הגלגל:</span>
+            <div class="flex items-center gap-1.5">
+              <div id="surfaceGroup" class="flex items-center gap-1">
+                <button type="button" data-surface="#f8fafc" class="pill-btn active px-2 py-1 rounded-lg border border-white/10 text-[11px]">לוח לבן</button>
+                <button type="button" data-surface="#f5efe6" class="pill-btn px-2 py-1 rounded-lg border border-white/10 text-[11px] text-slate-300">קרם</button>
+                <button type="button" data-surface="#111827" class="pill-btn px-2 py-1 rounded-lg border border-white/10 text-[11px] text-slate-300">שחור</button>
+              </div>
+              <input id="customWheelColorOptics" type="color" value="#f8fafc" title="צבע מותאם לגלגל" class="w-6 h-6 rounded-md border border-white/25 bg-transparent cursor-pointer p-0" />
             </div>
           </div>
         </div>
@@ -461,11 +531,29 @@
         { name: 'חום', hex: '#92400e' }
       ];
 
-      // Offscreen disc canvas holding the actual artwork
+      // Offscreen transparent artwork layer + opaque composed disc for exact motion-blur math
       const discCanvas = document.createElement('canvas');
       discCanvas.width = DISC_SIZE;
       discCanvas.height = DISC_SIZE;
       const discCtx = discCanvas.getContext('2d');
+
+      const composedCanvas = document.createElement('canvas');
+      composedCanvas.width = DISC_SIZE;
+      composedCanvas.height = DISC_SIZE;
+      const composedCtx = composedCanvas.getContext('2d');
+      let composedDirty = true;
+
+      function ensureComposedDisc() {
+        if (!composedDirty) return;
+        composedCtx.clearRect(0, 0, DISC_SIZE, DISC_SIZE);
+        composedCtx.beginPath();
+        composedCtx.arc(DISC_CX, DISC_CY, DISC_R, 0, Math.PI * 2);
+        composedCtx.closePath();
+        composedCtx.fillStyle = state.surfaceColor;
+        composedCtx.fill();
+        composedCtx.drawImage(discCanvas, 0, 0);
+        composedDirty = false;
+      }
 
       // Display canvas
       const viewCanvas = document.getElementById('wheelCanvas');
@@ -614,18 +702,23 @@
         }
       ];
 
+      const WHEEL_BG_SWATCHES = [
+        { name: 'לוח לבן', hex: '#f8fafc' },
+        { name: 'קרם', hex: '#f5efe6' },
+        { name: 'שחור', hex: '#111827' },
+        { name: 'כחול לילה', hex: '#0f172a' },
+        { name: 'צהוב בהיר', hex: '#fef9c3' },
+        { name: 'תכלת', hex: '#e0f2fe' }
+      ];
+
       // ============================================================
       // DISC SURFACE & PRESET ART GENERATORS
       // ============================================================
       function fillDiscSurface(color = state.surfaceColor) {
-        discCtx.save();
+        // Keep discCanvas as a transparent artwork layer; state.surfaceColor paints the wheel base underneath!
+        state.surfaceColor = color;
         discCtx.clearRect(0, 0, DISC_SIZE, DISC_SIZE);
-        discCtx.beginPath();
-        discCtx.arc(DISC_CX, DISC_CY, DISC_R, 0, Math.PI * 2);
-        discCtx.closePath();
-        discCtx.fillStyle = color;
-        discCtx.fill();
-        discCtx.restore();
+        composedDirty = true;
       }
 
       function drawRokuroRunnerPreset(ctx) {
@@ -1123,6 +1216,7 @@
           discCtx.restore();
         }
         discCtx.restore();
+        composedDirty = true;
         state.gridSlices = state.shapeCount > 1 ? state.shapeCount : state.gridSlices;
       }
 
@@ -1146,6 +1240,7 @@
         const snap = state.undoStack.pop();
         discCtx.clearRect(0, 0, DISC_SIZE, DISC_SIZE);
         discCtx.drawImage(snap, 0, 0);
+        composedDirty = true;
         updateUndoButton();
         showToast('בוטלה הפעולה האחרונה');
       }
@@ -1181,7 +1276,7 @@
 
       function drawStrokeSegment(x0, y0, x1, y1) {
         const isEraser = state.drawTool === 'eraser';
-        const strokeColor = isEraser ? state.surfaceColor : state.color;
+        const strokeColor = isEraser ? '#000000' : state.color;
         const pressureScale = state.pointerPressure || 1;
         const width = (isEraser ? state.brushSize * 1.8 : state.brushSize) * pressureScale;
         const sym = state.symmetry;
@@ -1190,6 +1285,9 @@
         discCtx.beginPath();
         discCtx.arc(DISC_CX, DISC_CY, DISC_R, 0, Math.PI * 2);
         discCtx.clip();
+        if (isEraser) {
+          discCtx.globalCompositeOperation = 'destination-out';
+        }
 
         discCtx.strokeStyle = strokeColor;
         discCtx.fillStyle = strokeColor;
@@ -1224,6 +1322,7 @@
           }
         }
         discCtx.restore();
+        composedDirty = true;
       }
 
       // Draw smooth arc when holding marker against a spinning wheel!
@@ -1376,11 +1475,12 @@
         viewCtx.arc(cx, cy, dispDiscR, 0, Math.PI * 2);
         viewCtx.clip();
 
+        ensureComposedDisc();
         const drawSize = dispDiscR * 2 * (DISC_SIZE / (DISC_R * 2));
         const halfDraw = drawSize / 2;
 
+        // Exact mathematical uniform average of K opaque samples using alpha = 1 / (i + 1)
         for (let i = 0; i < samples; i++) {
-          // Exact uniform mathematical average using alpha = 1 / (i + 1)
           const t = samples === 1 ? 0 : i / (samples - 1);
           const sampleAngle = displayAngle - blurSweep * (1 - t);
 
@@ -1388,7 +1488,7 @@
           viewCtx.globalAlpha = 1 / (i + 1);
           viewCtx.translate(cx, cy);
           viewCtx.rotate(sampleAngle);
-          viewCtx.drawImage(discCanvas, -halfDraw, -halfDraw, drawSize, drawSize);
+          viewCtx.drawImage(composedCanvas, -halfDraw, -halfDraw, drawSize, drawSize);
           viewCtx.restore();
         }
 
@@ -1664,6 +1764,7 @@
         document.getElementById('shapeCountVal').textContent = preset.slices;
 
         preset.draw(discCtx);
+        composedDirty = true;
 
         state.opticsMode = preset.opticsMode;
         state.cameraFps = preset.cameraFps;
@@ -1675,6 +1776,7 @@
         updatePlayUI();
         updateDirectionUI();
         updateOpticsUI();
+        syncWheelBgUI();
         renderWheelFrame(state.angle, 0);
         document.getElementById('presetsModal').classList.add('hidden');
         showToast(`נטען: ${preset.title}`);
@@ -1826,14 +1928,47 @@
         });
       });
 
-      document.querySelectorAll('#surfaceGroup button').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          saveUndoState();
-          state.surfaceColor = btn.dataset.surface;
-          fillDiscSurface(state.surfaceColor);
-          updateOpticsUI();
-          showToast('משטח הגלגל הוחלף ונוקה');
+      function buildWheelBgSwatches() {
+        const container = document.getElementById('wheelColorQuick');
+        if (!container) return;
+        container.innerHTML = '';
+        WHEEL_BG_SWATCHES.forEach((c) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.title = c.name;
+          btn.dataset.wheelbg = c.hex;
+          btn.className = 'wheel-bg-swatch swatch-btn w-6 h-6 rounded-full border border-white/30 shrink-0';
+          btn.style.backgroundColor = c.hex;
+          btn.addEventListener('click', () => setWheelColor(c.hex));
+          container.appendChild(btn);
         });
+      }
+
+      function syncWheelBgUI() {
+        document.querySelectorAll('.wheel-bg-swatch').forEach((b) => {
+          b.classList.toggle('active', b.dataset.wheelbg.toLowerCase() === state.surfaceColor.toLowerCase());
+        });
+        const cd = document.getElementById('customWheelColorDraw');
+        const co = document.getElementById('customWheelColorOptics');
+        if (cd) cd.value = state.surfaceColor;
+        if (co) co.value = state.surfaceColor;
+      }
+
+      function setWheelColor(hex, silent = false) {
+        state.surfaceColor = hex;
+        composedDirty = true;
+        updateOpticsUI();
+        syncWheelBgUI();
+        renderWheelFrame(state.renderedAngle, 0);
+        if (!silent) showToast('צבע הגלגל עודכן');
+      }
+
+      document.querySelectorAll('#surfaceGroup button').forEach((btn) => {
+        btn.addEventListener('click', () => setWheelColor(btn.dataset.surface));
+      });
+
+      ['customWheelColorDraw', 'customWheelColorOptics'].forEach((id) => {
+        document.getElementById(id).addEventListener('input', (e) => setWheelColor(e.target.value, true));
       });
 
       // Top bar actions
@@ -1853,9 +1988,20 @@
       });
 
       document.getElementById('btnSave').addEventListener('click', () => {
+        const exportCanvas = document.createElement('canvas');
+        exportCanvas.width = DISC_SIZE;
+        exportCanvas.height = DISC_SIZE;
+        const ectx = exportCanvas.getContext('2d');
+        ectx.beginPath();
+        ectx.arc(DISC_CX, DISC_CY, DISC_R, 0, Math.PI * 2);
+        ectx.closePath();
+        ectx.fillStyle = state.surfaceColor;
+        ectx.fill();
+        ectx.drawImage(discCanvas, 0, 0);
+
         const link = document.createElement('a');
         link.download = 'optical-wheel.png';
-        link.href = discCanvas.toDataURL('image/png');
+        link.href = exportCanvas.toDataURL('image/png');
         link.click();
         showToast('תמונת הגלגל נשמרה');
       });
@@ -1879,12 +2025,17 @@
       // ============================================================
       buildColorSwatches('drawColors');
       buildColorSwatches('shapeColors');
+      buildWheelBgSwatches();
       populatePresetsModal();
       lucide.createIcons();
 
       const ro = new ResizeObserver(resizeCanvas);
       ro.observe(stageContainer);
       window.addEventListener('resize', resizeCanvas);
+      window.addEventListener('orientationchange', () => setTimeout(resizeCanvas, 120));
+      if (window.visualViewport) {
+        window.visualViewport.addEventListener('resize', resizeCanvas);
+      }
       resizeCanvas();
 
       // Open directly with the LimbaTrip-inspired Rokuro Runner preset spinning!
