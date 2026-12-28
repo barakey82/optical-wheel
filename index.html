@@ -1,0 +1,1899 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="גלגל האשליות" />
+  <title>גלגל האשליות — מהדורת אייפד ומובייל</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <style>
+    :root {
+      --bg-app: #0d1017;
+      --bg-panel: #161b26;
+      --bg-elevated: #1f2636;
+      --border-subtle: rgba(255, 255, 255, 0.09);
+      --accent: #38bdf8;
+      --accent-glow: rgba(56, 189, 248, 0.35);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background-color: var(--bg-app);
+      color: #f1f5f9;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+      overscroll-behavior: none;
+      padding-top: env(safe-area-inset-top);
+      padding-bottom: env(safe-area-inset-bottom);
+      padding-left: env(safe-area-inset-left);
+      padding-right: env(safe-area-inset-right);
+    }
+
+    @media (min-width: 768px) {
+      input[type="range"].studio-slider {
+        height: 8px;
+      }
+      input[type="range"].studio-slider::-webkit-slider-thumb {
+        width: 24px;
+        height: 24px;
+      }
+      input[type="range"].studio-slider::-moz-range-thumb {
+        width: 24px;
+        height: 24px;
+      }
+    }
+
+    #wheelCanvas {
+      touch-action: none;
+      cursor: crosshair;
+      display: block;
+    }
+
+    #wheelCanvas.spin-cursor {
+      cursor: grab;
+    }
+
+    #wheelCanvas.spin-cursor:active {
+      cursor: grabbing;
+    }
+
+    /* Custom slim range slider */
+    input[type="range"].studio-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      background: rgba(255, 255, 255, 0.12);
+      height: 6px;
+      border-radius: 999px;
+      outline: none;
+    }
+
+    input[type="range"].studio-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #38bdf8;
+      border: 2px solid #0d1017;
+      box-shadow: 0 0 10px rgba(56, 189, 248, 0.55);
+      cursor: pointer;
+    }
+
+    input[type="range"].studio-slider::-moz-range-thumb {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #38bdf8;
+      border: 2px solid #0d1017;
+      box-shadow: 0 0 10px rgba(56, 189, 248, 0.55);
+      cursor: pointer;
+    }
+
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    .swatch-btn {
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+    }
+    .swatch-btn.active {
+      transform: scale(1.16);
+      box-shadow: 0 0 0 2px #0d1017, 0 0 0 4px #38bdf8;
+    }
+
+    .pill-btn {
+      transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+    .pill-btn.active {
+      background-color: #38bdf8;
+      color: #0b1120;
+      border-color: #38bdf8;
+      font-weight: 600;
+    }
+
+    .tab-btn.active {
+      background-color: #1f293d;
+      color: #38bdf8;
+      border-color: rgba(56, 189, 248, 0.45);
+    }
+
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.85); }
+    }
+    .live-dot {
+      animation: pulseDot 1.2s ease-in-out infinite;
+    }
+  </style>
+</head>
+<body class="flex flex-col h-dvh w-full overflow-hidden">
+
+  <!-- Top Bar -->
+  <header class="shrink-0 flex items-center justify-between px-3 py-2 bg-[#131824] border-b border-white/10 gap-2 z-20">
+    <div class="flex items-center gap-2 min-w-0">
+      <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-sky-400 to-indigo-500 flex items-center justify-center shadow-lg shadow-sky-500/20 shrink-0">
+        <i data-lucide="disc-3" class="w-5 h-5 text-slate-950"></i>
+      </div>
+      <div class="leading-tight truncate">
+        <h1 class="text-sm sm:text-base font-bold tracking-tight text-white truncate">גלגל האשליות</h1>
+        <p class="text-[10px] sm:text-xs text-slate-400 truncate">מהדורת אייפד ומובייל • תמיכה ב-Apple Pencil</p>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-1.5 shrink-0">
+      <button id="btnPresets" type="button" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 border border-sky-400/30 text-xs font-medium transition">
+        <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+        <span>דוגמאות</span>
+      </button>
+      <button id="btnGrid" type="button" title="רשת חלוקה" class="p-2 rounded-lg bg-white/5 hover:bg-white/10 text-slate-300 border border-white/10 transition">
+        <i data-lucide="compass" class="w-4 h-4"></i>
+      </button>
+      <button id="btnUndo" type="button" title="ביטול פעולה" class="p-2 rounded-lg bg-white/5 hover:bg-white/10 text-slate-300 border border-white/10 transition disabled:opacity-35">
+        <i data-lucide="undo-2" class="w-4 h-4"></i>
+      </button>
+      <button id="btnClear" type="button" title="נקה גלגל" class="p-2 rounded-lg bg-white/5 hover:bg-rose-500/20 text-slate-300 hover:text-rose-300 border border-white/10 transition">
+        <i data-lucide="trash-2" class="w-4 h-4"></i>
+      </button>
+      <button id="btnSave" type="button" title="שמור תמונה" class="p-2 rounded-lg bg-white/5 hover:bg-white/10 text-slate-300 border border-white/10 transition">
+        <i data-lucide="download" class="w-4 h-4"></i>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Workspace: Responsive Flex (Column on Phone, Side-by-Side Studio on iPad/Tablet/Desktop) -->
+  <main class="flex-1 min-h-0 flex flex-col md:flex-row overflow-hidden">
+
+    <!-- Wheel Stage -->
+    <section id="stageContainer" class="relative flex-1 min-h-0 flex items-center justify-center p-2 sm:p-4 bg-[radial-gradient(circle_at_center,_#1a2233_0%,_#0d1017_75%)] overflow-hidden">
+      <canvas id="wheelCanvas"></canvas>
+
+      <!-- Top-Right Live Telemetry Pill -->
+      <div class="absolute top-2.5 right-2.5 flex items-center gap-2 px-2.5 py-1 rounded-full bg-slate-950/75 backdrop-blur-md border border-white/10 text-[11px] font-medium text-slate-200 pointer-events-none">
+        <span id="spinDot" class="w-2 h-2 rounded-full bg-slate-500"></span>
+        <span id="rpmBadge" dir="ltr">0 RPM</span>
+        <span class="text-slate-500">|</span>
+        <span id="opticsBadge" class="text-sky-300">תריס 1/500</span>
+      </div>
+
+      <!-- Top-Left Hint / Live-Draw Pill -->
+      <div id="liveDrawHint" class="hidden sm:flex absolute top-2.5 left-2.5 items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-950/65 backdrop-blur-md border border-white/10 text-[11px] text-slate-300 pointer-events-none">
+        <i data-lucide="pen-tool" class="w-3 h-3 text-sky-400"></i>
+        <span id="hintText">אפשר לצייר גם כשהגלגל מסתובב</span>
+      </div>
+
+      <!-- Toast notification -->
+      <div id="toast" class="pointer-events-none opacity-0 translate-y-2 transition-all duration-200 absolute bottom-3 left-1/2 -translate-x-1/2 px-3.5 py-1.5 rounded-full bg-slate-900/95 border border-sky-400/40 text-sky-200 text-xs font-medium shadow-xl whitespace-nowrap z-30"></div>
+    </section>
+
+    <!-- Control Dock (Bottom on Phone, Spacious Side Panel on iPad & Desktop) -->
+    <aside class="shrink-0 w-full md:w-[350px] lg:w-[390px] xl:w-[410px] bg-[#141925] border-t md:border-t-0 md:border-r border-white/10 flex flex-col z-10">
+
+      <!-- Always-Visible Spin Bar -->
+      <div class="px-3 py-2.5 bg-[#192030] border-b border-white/10 flex flex-col gap-2">
+        <div class="flex items-center gap-2">
+          <button id="btnPlayPause" type="button" class="flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 active:scale-95 text-slate-950 font-bold text-xs sm:text-sm shadow-lg shadow-sky-500/25 transition shrink-0 min-w-[92px]">
+            <i id="playIcon" data-lucide="play" class="w-4 h-4 fill-current"></i>
+            <span id="playLabel">סובב</span>
+          </button>
+
+          <div class="flex-1 flex flex-col gap-0.5 min-w-0">
+            <div class="flex items-center justify-between text-[11px]">
+              <span class="text-slate-400">מהירות סיבוב</span>
+              <span id="rpmValueText" class="font-mono font-semibold text-sky-300" dir="ltr">75 RPM</span>
+            </div>
+            <input id="rpmSlider" type="range" min="0" max="600" step="1" value="75" class="studio-slider w-full" />
+          </div>
+
+          <button id="btnDir" type="button" title="הפוך כיוון סיבוב" class="p-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-slate-200 transition shrink-0">
+            <i id="dirIcon" data-lucide="rotate-cw" class="w-4 h-4"></i>
+          </button>
+
+          <button id="btnSync" type="button" title="סנכרן מהירות לאנימציה חדה" class="px-2.5 py-2 rounded-xl bg-amber-400/15 hover:bg-amber-400/25 border border-amber-400/35 text-amber-300 text-xs font-semibold transition shrink-0 flex items-center gap-1">
+            <i data-lucide="zap" class="w-3.5 h-3.5"></i>
+            <span>סנכרן</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Mode Tabs -->
+      <div class="grid grid-cols-3 gap-1.5 px-3 pt-2.5 pb-1.5 shrink-0">
+        <button id="tabDraw" type="button" class="tab-btn active flex items-center justify-center gap-1.5 py-2 rounded-xl border border-white/10 bg-white/5 text-xs font-semibold text-slate-300 transition">
+          <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+          <span>ציור חופשי</span>
+        </button>
+        <button id="tabShapes" type="button" class="tab-btn flex items-center justify-center gap-1.5 py-2 rounded-xl border border-white/10 bg-white/5 text-xs font-semibold text-slate-300 transition">
+          <i data-lucide="shapes" class="w-3.5 h-3.5"></i>
+          <span>צורות</span>
+        </button>
+        <button id="tabOptics" type="button" class="tab-btn flex items-center justify-center gap-1.5 py-2 rounded-xl border border-white/10 bg-white/5 text-xs font-semibold text-slate-300 transition">
+          <i data-lucide="aperture" class="w-3.5 h-3.5"></i>
+          <span>אופטיקה</span>
+        </button>
+      </div>
+
+      <!-- Tab Panels -->
+      <div class="px-3 pb-3 pt-1 overflow-y-auto max-h-[235px] sm:max-h-[260px] md:max-h-none md:flex-1 no-scrollbar">
+
+        <!-- PANEL 1: FREEHAND DRAW -->
+        <div id="panelDraw" class="flex flex-col gap-2.5">
+          <!-- Tool + Brush Size -->
+          <div class="flex items-center gap-2">
+            <div class="flex items-center gap-1 bg-slate-900/70 p-1 rounded-xl border border-white/10 shrink-0">
+              <button id="toolMarker" type="button" class="pill-btn active px-2.5 py-1.5 rounded-lg text-xs flex items-center gap-1">
+                <i data-lucide="pen-line" class="w-3.5 h-3.5"></i>
+                <span>טוש</span>
+              </button>
+              <button id="toolEraser" type="button" class="pill-btn px-2.5 py-1.5 rounded-lg text-xs text-slate-300 flex items-center gap-1">
+                <i data-lucide="eraser" class="w-3.5 h-3.5"></i>
+                <span>מחק</span>
+              </button>
+            </div>
+            <div class="flex-1 flex items-center gap-2 bg-slate-900/50 px-2.5 py-1.5 rounded-xl border border-white/10">
+              <span class="text-[11px] text-slate-400 shrink-0">עובי</span>
+              <input id="brushSizeSlider" type="range" min="3" max="36" value="10" class="studio-slider flex-1" />
+              <span id="brushSizeVal" class="text-[11px] font-mono text-slate-300 w-5 text-left" dir="ltr">10</span>
+            </div>
+          </div>
+
+          <!-- Colors (16 swatches + custom picker) -->
+          <div class="bg-slate-900/50 p-2 rounded-xl border border-white/10 flex flex-col gap-1.5">
+            <div class="flex items-center justify-between text-[11px] text-slate-400">
+              <span>פלטת צבעים</span>
+              <label class="flex items-center gap-1.5 cursor-pointer text-sky-300 hover:text-sky-200">
+                <span>צבע מותאם</span>
+                <input id="customColorDraw" type="color" value="#2563eb" class="w-6 h-6 rounded-md border border-white/25 bg-transparent cursor-pointer p-0" />
+              </label>
+            </div>
+            <div id="drawColors" class="grid grid-cols-8 gap-1.5 justify-items-center py-0.5"></div>
+          </div>
+
+          <!-- Radial Symmetry -->
+          <div class="flex items-center justify-between gap-2 bg-slate-900/50 px-2.5 py-2 rounded-xl border border-white/10">
+            <span class="text-xs text-slate-300 shrink-0">סימטריה מעגלית:</span>
+            <div id="symmetryGroup" class="flex items-center gap-1 overflow-x-auto no-scrollbar">
+              <button type="button" data-sym="1" class="pill-btn active px-2 py-1 rounded-lg border border-white/10 text-[11px]">חופשי</button>
+              <button type="button" data-sym="6" class="pill-btn px-2 py-1 rounded-lg border border-white/10 text-[11px] text-slate-300">6×</button>
+              <button type="button" data-sym="8" class="pill-btn px-2 py-1 rounded-lg border border-white/10 text-[11px] text-slate-300">8×</button>
+              <button type="button" data-sym="12" class="pill-btn px-2 py-1 rounded-lg border border-white/10 text-[11px] text-slate-300">12×</button>
+              <button type="button" data-sym="16" class="pill-btn px-2 py-1 rounded-lg border border-white/10 text-[11px] text-slate-300">16×</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- PANEL 2: SHAPES -->
+        <div id="panelShapes" class="hidden flex-col gap-2.5">
+          <!-- Shape Picker (16 shapes) -->
+          <div id="shapePicker" class="grid grid-cols-4 gap-1.5">
+            <button type="button" data-shape="circle" class="pill-btn active py-2 rounded-xl border border-white/10 text-xs flex items-center justify-center gap-1">● עיגול</button>
+            <button type="button" data-shape="ring" class="pill-btn py-2 rounded-xl border border-white/10 text-xs text-slate-300 flex items-center justify-center gap-1">○ טבעת</button>
+            <button type="button" data-shape="star" class="pill-btn py-2 rounded-xl border border-white/10 text-xs text-slate-300 flex items-center justify-center gap-1">★ כוכב</button>
+            <button type="button" data-shape="triangle" class="pill-btn py-2 rounded-xl border border-white/10 text-xs text-slate-300 flex items-center justify-center gap-1">▲ משולש</button>
+            <button type="button" data-shape="square" class="pill-btn py-2 rounded-xl border border-white/10 text-xs text-slate-300 flex items-center justify-center gap-1">■ ריבוע</button>
+            <button type="button" data-shape="petal" class="pill-btn py-2 rounded-xl border border-white/10 text-xs text-slate-300 flex items-center justify-center gap-1">✿ עלה</button>
+            <button type="button" data-shape="arrow" class="pill-btn py-2 rounded-xl border border-white/10 text-xs text-slate-300 flex items-center justify-center gap-1">➤ חץ</button>
+            <button type="button" data-shape="arc" class="pill-btn py-2 rounded-xl border border-white/10 text-xs text-slate-300 flex items-center justify-center gap-1">◠ קשת</button>
+            <button type="button" data-shape="heart" class="pill-btn py-2 rounded-xl border border-white/10 text-xs text-slate-300 flex items-center justify-center gap-1">♥ לב</button>
+            <button type="button" data-shape="diamond" class="pill-btn py-2 rounded-xl border border-white/10 text-xs text-slate-300 flex items-center justify-center gap-1">◆ מעוין</button>
+            <button type="button" data-shape="hexagon" class="pill-btn py-2 rounded-xl border border-white/10 text-xs text-slate-300 flex items-center justify-center gap-1">⬡ משושה</button>
+            <button type="button" data-shape="moon" class="pill-btn py-2 rounded-xl border border-white/10 text-xs text-slate-300 flex items-center justify-center gap-1">☾ ירח</button>
+            <button type="button" data-shape="cross" class="pill-btn py-2 rounded-xl border border-white/10 text-xs text-slate-300 flex items-center justify-center gap-1">✚ צלב</button>
+            <button type="button" data-shape="spiral" class="pill-btn py-2 rounded-xl border border-white/10 text-xs text-slate-300 flex items-center justify-center gap-1">◎ ספירלה</button>
+            <button type="button" data-shape="drop" class="pill-btn py-2 rounded-xl border border-white/10 text-xs text-slate-300 flex items-center justify-center gap-1">💧 טיפה</button>
+            <button type="button" data-shape="bolt" class="pill-btn py-2 rounded-xl border border-white/10 text-xs text-slate-300 flex items-center justify-center gap-1">⚡ ברק</button>
+          </div>
+
+          <!-- Colors for Shapes -->
+          <div class="bg-slate-900/50 p-2 rounded-xl border border-white/10 flex flex-col gap-1.5">
+            <div class="flex items-center justify-between text-[11px] text-slate-400">
+              <span>צבע צורה</span>
+              <label class="flex items-center gap-1.5 cursor-pointer text-sky-300 hover:text-sky-200">
+                <span>צבע מותאם</span>
+                <input id="customColorShape" type="color" value="#2563eb" class="w-6 h-6 rounded-md border border-white/25 bg-transparent cursor-pointer p-0" />
+              </label>
+            </div>
+            <div id="shapeColors" class="grid grid-cols-8 gap-1.5 justify-items-center py-0.5"></div>
+          </div>
+
+          <!-- Slices + Size -->
+          <div class="grid grid-cols-2 gap-2">
+            <div class="bg-slate-900/50 px-2.5 py-1.5 rounded-xl border border-white/10 flex flex-col gap-1">
+              <div class="flex justify-between text-[11px]">
+                <span class="text-slate-400">עותקים בגלגל</span>
+                <span id="shapeCountVal" class="font-mono text-sky-300">12</span>
+              </div>
+              <input id="shapeCountSlider" type="range" min="1" max="24" step="1" value="12" class="studio-slider w-full" />
+            </div>
+            <div class="bg-slate-900/50 px-2.5 py-1.5 rounded-xl border border-white/10 flex flex-col gap-1">
+              <div class="flex justify-between text-[11px]">
+                <span class="text-slate-400">גודל צורה</span>
+                <span id="shapeSizeVal" class="font-mono text-sky-300">26</span>
+              </div>
+              <input id="shapeSizeSlider" type="range" min="10" max="70" step="1" value="26" class="studio-slider w-full" />
+            </div>
+          </div>
+
+          <!-- Optical Motion Shift Mode -->
+          <div class="flex items-center justify-between gap-1.5 bg-slate-900/50 px-2.5 py-1.5 rounded-xl border border-white/10">
+            <span class="text-[11px] text-slate-400 shrink-0">תנועה בסיבוב:</span>
+            <div id="motionModeGroup" class="flex items-center gap-1 overflow-x-auto no-scrollbar">
+              <button type="button" data-motion="static" class="pill-btn active px-2 py-1 rounded-lg border border-white/10 text-[11px]">טבעת</button>
+              <button type="button" data-motion="spiralOut" class="pill-btn px-2 py-1 rounded-lg border border-white/10 text-[11px] text-slate-300">זרימה</button>
+              <button type="button" data-motion="wave" class="pill-btn px-2 py-1 rounded-lg border border-white/10 text-[11px] text-slate-300">גל</button>
+              <button type="button" data-motion="selfSpin" class="pill-btn px-2 py-1 rounded-lg border border-white/10 text-[11px] text-slate-300">סיבוב עצמי</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- PANEL 3: REAL-WORLD OPTICS -->
+        <div id="panelOptics" class="hidden flex-col gap-2.5">
+          <!-- Viewing Physics Mode -->
+          <div class="grid grid-cols-2 gap-1.5">
+            <button id="modeCamera" type="button" class="pill-btn active py-2 px-2 rounded-xl border border-white/10 text-xs flex items-center justify-center gap-1.5">
+              <i data-lucide="video" class="w-3.5 h-3.5"></i>
+              <span>מצלמה / סטרובוסקופ</span>
+            </button>
+            <button id="modeEye" type="button" class="pill-btn py-2 px-2 rounded-xl border border-white/10 text-xs text-slate-300 flex items-center justify-center gap-1.5">
+              <i data-lucide="eye" class="w-3.5 h-3.5"></i>
+              <span>עין אנושית (טשטוש)</span>
+            </button>
+          </div>
+
+          <!-- Camera FPS & Shutter -->
+          <div id="cameraControls" class="flex flex-col gap-2">
+            <div class="flex items-center justify-between gap-2 bg-slate-900/50 px-2.5 py-1.5 rounded-xl border border-white/10">
+              <span class="text-[11px] text-slate-400 shrink-0">קצב צילום (FPS):</span>
+              <div id="fpsGroup" class="flex items-center gap-1">
+                <button type="button" data-fps="12" class="pill-btn px-2 py-1 rounded-lg border border-white/10 text-[11px] text-slate-300">12</button>
+                <button type="button" data-fps="15" class="pill-btn active px-2 py-1 rounded-lg border border-white/10 text-[11px]">15</button>
+                <button type="button" data-fps="24" class="pill-btn px-2 py-1 rounded-lg border border-white/10 text-[11px] text-slate-300">24</button>
+                <button type="button" data-fps="30" class="pill-btn px-2 py-1 rounded-lg border border-white/10 text-[11px] text-slate-300">30</button>
+                <button type="button" data-fps="60" class="pill-btn px-2 py-1 rounded-lg border border-white/10 text-[11px] text-slate-300">60</button>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between gap-2 bg-slate-900/50 px-2.5 py-1.5 rounded-xl border border-white/10">
+              <span class="text-[11px] text-slate-400 shrink-0">מהירות תריס:</span>
+              <div id="shutterGroup" class="flex items-center gap-1" dir="ltr">
+                <button type="button" data-shutter="0.001" class="pill-btn px-2 py-1 rounded-lg border border-white/10 text-[11px] text-slate-300">1/1000</button>
+                <button type="button" data-shutter="0.002" class="pill-btn active px-2 py-1 rounded-lg border border-white/10 text-[11px]">1/500</button>
+                <button type="button" data-shutter="0.008" class="pill-btn px-2 py-1 rounded-lg border border-white/10 text-[11px] text-slate-300">1/120</button>
+                <button type="button" data-shutter="0.02" class="pill-btn px-2 py-1 rounded-lg border border-white/10 text-[11px] text-slate-300">1/50</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Disc Surface Color -->
+          <div class="flex items-center justify-between gap-2 bg-slate-900/50 px-2.5 py-1.5 rounded-xl border border-white/10">
+            <span class="text-[11px] text-slate-400 shrink-0">משטח הגלגל:</span>
+            <div id="surfaceGroup" class="flex items-center gap-1.5">
+              <button type="button" data-surface="#f8fafc" class="pill-btn active px-2.5 py-1 rounded-lg border border-white/10 text-[11px]">לוח לבן</button>
+              <button type="button" data-surface="#f5efe6" class="pill-btn px-2.5 py-1 rounded-lg border border-white/10 text-[11px] text-slate-300">קרם</button>
+              <button type="button" data-surface="#111827" class="pill-btn px-2.5 py-1 rounded-lg border border-white/10 text-[11px] text-slate-300">שחור</button>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </aside>
+  </main>
+
+  <!-- Presets Modal -->
+  <div id="presetsModal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="w-full sm:max-w-lg bg-[#161c2a] border-t sm:border border-white/15 rounded-t-3xl sm:rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[85dvh]">
+      <div class="flex items-center justify-between px-4 py-3 border-b border-white/10">
+        <div>
+          <h2 class="text-base font-bold text-white">תעתועי אופטיקה מוכנים</h2>
+          <p class="text-xs text-slate-400">בחר אשליה להדגמה מיידית — ותוכל גם לצייר עליה בחופשיות</p>
+        </div>
+        <button id="btnClosePresets" type="button" class="p-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-slate-300">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div id="presetsList" class="p-3 grid grid-cols-1 sm:grid-cols-2 gap-2.5 overflow-y-auto"></div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      // ============================================================
+      // CONSTANTS & HIGH-RES DISC TEXTURE
+      // ============================================================
+      const DISC_SIZE = 1024;
+      const DISC_CX = DISC_SIZE / 2;
+      const DISC_CY = DISC_SIZE / 2;
+      const DISC_R = 486;
+
+      const PALETTE = [
+        { name: 'שחור', hex: '#0f172a' },
+        { name: 'לבן', hex: '#ffffff' },
+        { name: 'כחול', hex: '#2563eb' },
+        { name: 'אדום', hex: '#ef4444' },
+        { name: 'ירוק', hex: '#10b981' },
+        { name: 'כתום', hex: '#f59e0b' },
+        { name: 'סגול', hex: '#8b5cf6' },
+        { name: 'טורקיז', hex: '#06b6d4' },
+        { name: 'ורוד', hex: '#ec4899' },
+        { name: 'צהוב זהב', hex: '#facc15' },
+        { name: 'ליים', hex: '#84cc16' },
+        { name: 'טיל', hex: '#14b8a6' },
+        { name: 'אינדיגו', hex: '#4f46e5' },
+        { name: 'ארגמן', hex: '#be123c' },
+        { name: 'קורל', hex: '#f97316' },
+        { name: 'חום', hex: '#92400e' }
+      ];
+
+      // Offscreen disc canvas holding the actual artwork
+      const discCanvas = document.createElement('canvas');
+      discCanvas.width = DISC_SIZE;
+      discCanvas.height = DISC_SIZE;
+      const discCtx = discCanvas.getContext('2d');
+
+      // Display canvas
+      const viewCanvas = document.getElementById('wheelCanvas');
+      const viewCtx = viewCanvas.getContext('2d');
+      const stageContainer = document.getElementById('stageContainer');
+
+      // ============================================================
+      // APPLICATION STATE
+      // ============================================================
+      const state = {
+        activeTab: 'draw', // 'draw' | 'shapes' | 'optics'
+        drawTool: 'marker', // 'marker' | 'eraser'
+        color: '#2563eb',
+        brushSize: 10,
+        symmetry: 1,
+
+        shapeType: 'circle',
+        shapeCount: 12,
+        shapeSize: 26,
+        motionMode: 'static', // 'static' | 'spiralOut' | 'wave' | 'selfSpin'
+
+        surfaceColor: '#f8fafc',
+        showGrid: false,
+        gridSlices: 12,
+
+        // Spin physics
+        isSpinning: true,
+        targetRpm: 75,
+        currentRpm: 75,
+        direction: 1, // 1 = CW, -1 = CCW
+        angle: 0, // radians
+
+        // Optics simulation
+        opticsMode: 'camera', // 'camera' | 'eye'
+        cameraFps: 15,
+        shutterSec: 0.002, // 1/500s
+
+        // Pointer interaction
+        isPointerDown: false,
+        pointerScreenX: 0,
+        pointerScreenY: 0,
+        pointerPressure: 1,
+        lastLocalX: null,
+        lastLocalY: null,
+        shapePreview: null, // { r, angle }
+
+        // Undo stack
+        undoStack: [],
+        maxUndo: 12,
+
+        // Timing
+        lastFrameTs: 0,
+        cameraAccumSec: 0,
+        renderedAngle: 0,
+        displayScale: 1,
+        viewCssSize: 320
+      };
+
+      // ============================================================
+      // PRESETS DEFINITIONS
+      // ============================================================
+      const PRESETS = [
+        {
+          id: 'rokuro_runner',
+          title: 'איש רץ על גלגל (רוקורו)',
+          subtitle: 'בהשראת אמנות האובניים של LimbaTrip — 12 פריימים של ריצה',
+          tag: 'פנקיסטוסקופ',
+          slices: 12,
+          rpm: 75,
+          direction: -1,
+          opticsMode: 'camera',
+          cameraFps: 15,
+          shutterSec: 0.002,
+          surface: '#f8fafc',
+          draw: (ctx) => drawRokuroRunnerPreset(ctx)
+        },
+        {
+          id: 'radial_pulse',
+          title: 'גלי כדורים זורמים',
+          subtitle: '16 פרוסות בהזזת פאזה — הכדורים זורמים החוצה בלי הפסקה',
+          tag: 'זרימה אופטית',
+          slices: 16,
+          rpm: 56,
+          direction: 1,
+          opticsMode: 'camera',
+          cameraFps: 15,
+          shutterSec: 0.002,
+          surface: '#f8fafc',
+          draw: (ctx) => drawRadialPulsePreset(ctx)
+        },
+        {
+          id: 'hypnotic_spiral',
+          title: 'ספירלה היפנוטית',
+          subtitle: 'אשליית תנועה מתמשכת (Motion Aftereffect) — הסתכל למרכז',
+          tag: 'אשליית עין',
+          slices: 12,
+          rpm: 95,
+          direction: 1,
+          opticsMode: 'eye',
+          cameraFps: 60,
+          shutterSec: 0.012,
+          surface: '#f8fafc',
+          draw: (ctx) => drawHypnoticSpiralPreset(ctx)
+        },
+        {
+          id: 'benham_top',
+          title: 'דיסק בנהם (צבעים דמיוניים)',
+          subtitle: 'שחור-לבן בלבד שיוצר צבעים אמיתיים בעין האנושית בסיבוב מהיר',
+          tag: 'צבעי פכנר',
+          slices: 12,
+          rpm: 380,
+          direction: 1,
+          opticsMode: 'eye',
+          cameraFps: 60,
+          shutterSec: 0.016,
+          surface: '#f8fafc',
+          draw: (ctx) => drawBenhamPreset(ctx)
+        },
+        {
+          id: 'newton_wheel',
+          title: 'גלגל הצבעים של ניוטון',
+          subtitle: 'צבעי הקשת מתמזגים אופטית ללבן-אפרפר בטשטוש סיבוב אמיתי',
+          tag: 'מיזוג צבעים',
+          slices: 12,
+          rpm: 540,
+          direction: 1,
+          opticsMode: 'eye',
+          cameraFps: 60,
+          shutterSec: 0.025,
+          surface: '#f8fafc',
+          draw: (ctx) => drawNewtonPreset(ctx)
+        },
+        {
+          id: 'blooming_mandala',
+          title: 'מנדלה פורחת ומתהפכת',
+          subtitle: 'שתי טבעות בכיווני סיבוב מנוגדים ופרח פועם במרכז',
+          tag: 'גיאומטריה חיה',
+          slices: 12,
+          rpm: 120,
+          direction: 1,
+          opticsMode: 'camera',
+          cameraFps: 24,
+          shutterSec: 0.002,
+          surface: '#111827',
+          draw: (ctx) => drawMandalaPreset(ctx)
+        }
+      ];
+
+      // ============================================================
+      // DISC SURFACE & PRESET ART GENERATORS
+      // ============================================================
+      function fillDiscSurface(color = state.surfaceColor) {
+        discCtx.save();
+        discCtx.clearRect(0, 0, DISC_SIZE, DISC_SIZE);
+        discCtx.beginPath();
+        discCtx.arc(DISC_CX, DISC_CY, DISC_R, 0, Math.PI * 2);
+        discCtx.closePath();
+        discCtx.fillStyle = color;
+        discCtx.fill();
+        discCtx.restore();
+      }
+
+      function drawRokuroRunnerPreset(ctx) {
+        fillDiscSurface('#f8fafc');
+        const N = 12;
+
+        // Signature LimbaTrip concentric blue ring track
+        ctx.save();
+        ctx.strokeStyle = '#2563eb';
+        ctx.lineWidth = 14;
+        ctx.beginPath();
+        ctx.arc(DISC_CX, DISC_CY, 395, 0, Math.PI * 2);
+        ctx.stroke();
+
+        ctx.strokeStyle = '#93c5fd';
+        ctx.lineWidth = 5;
+        ctx.beginPath();
+        ctx.arc(DISC_CX, DISC_CY, 220, 0, Math.PI * 2);
+        ctx.stroke();
+
+        // Inner pulsing dots (11 dots -> subtle counter-drift)
+        for (let i = 0; i < 11; i++) {
+          const a = (i / 11) * Math.PI * 2;
+          const r = 130 + Math.sin((i / 11) * Math.PI * 2) * 28;
+          ctx.fillStyle = '#0ea5e9';
+          ctx.beginPath();
+          ctx.arc(DISC_CX + Math.cos(a) * r, DISC_CY + Math.sin(a) * r, 11, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // 12-frame running stick figure around the blue ring
+        for (let i = 0; i < N; i++) {
+          const theta = (i / N) * Math.PI * 2;
+          const phase = (i / N) * Math.PI * 2;
+          const bounce = Math.abs(Math.sin(phase)) * 18;
+
+          ctx.save();
+          ctx.translate(DISC_CX, DISC_CY);
+          ctx.rotate(theta);
+          // Position figure standing on inner edge of blue ring (radius ~382)
+          ctx.translate(0, -305 - bounce);
+
+          ctx.strokeStyle = '#0f172a';
+          ctx.fillStyle = '#0f172a';
+          ctx.lineWidth = 10;
+          ctx.lineCap = 'round';
+          ctx.lineJoin = 'round';
+
+          // Head
+          ctx.beginPath();
+          ctx.arc(4, -52, 16, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Torso (slight forward lean)
+          ctx.beginPath();
+          ctx.moveTo(2, -34);
+          ctx.lineTo(-4, 12);
+          ctx.stroke();
+
+          // Legs (running stride cycle)
+          const legA = Math.sin(phase) * 0.85;
+          const legB = Math.sin(phase + Math.PI) * 0.85;
+
+          const drawLeg = (hipAngle, kneeBend) => {
+            const kx = -4 + Math.sin(hipAngle) * 32;
+            const ky = 12 + Math.cos(hipAngle) * 32;
+            const fx = kx + Math.sin(hipAngle - kneeBend) * 32;
+            const fy = ky + Math.cos(hipAngle - kneeBend) * 32;
+            ctx.beginPath();
+            ctx.moveTo(-4, 12);
+            ctx.lineTo(kx, ky);
+            ctx.lineTo(fx, fy);
+            ctx.stroke();
+          };
+
+          drawLeg(legA, 0.7 + Math.max(0, -Math.cos(phase)) * 0.6);
+          drawLeg(legB, 0.7 + Math.max(0, Math.cos(phase)) * 0.6);
+
+          // Arms (opposite swing)
+          const armA = Math.sin(phase + Math.PI) * 0.85;
+          const armB = Math.sin(phase) * 0.85;
+          const drawArm = (shAngle) => {
+            const ex = 0 + Math.sin(shAngle) * 24;
+            const ey = -26 + Math.cos(shAngle) * 24;
+            const hx = ex + Math.sin(shAngle + 0.8) * 22;
+            const hy = ey + Math.cos(shAngle + 0.8) * 22;
+            ctx.beginPath();
+            ctx.moveTo(0, -26);
+            ctx.lineTo(ex, ey);
+            ctx.lineTo(hx, hy);
+            ctx.stroke();
+          };
+
+          ctx.lineWidth = 8.5;
+          drawArm(armA);
+          drawArm(armB);
+
+          // Small bouncing red ball ahead of runner
+          ctx.fillStyle = '#ef4444';
+          ctx.beginPath();
+          ctx.arc(46, 38 - Math.abs(Math.cos(phase)) * 42, 10, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.restore();
+        }
+
+        // Outer dashed motion ticks (13 ticks -> drifts slowly opposite)
+        ctx.strokeStyle = '#3b82f6';
+        ctx.lineWidth = 10;
+        ctx.lineCap = 'round';
+        for (let i = 0; i < 13; i++) {
+          const a = (i / 13) * Math.PI * 2;
+          ctx.beginPath();
+          ctx.moveTo(DISC_CX + Math.cos(a) * 428, DISC_CY + Math.sin(a) * 428);
+          ctx.lineTo(DISC_CX + Math.cos(a) * 456, DISC_CY + Math.sin(a) * 456);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      function drawRadialPulsePreset(ctx) {
+        fillDiscSurface('#f8fafc');
+        const N = 16;
+        const colors = ['#2563eb', '#06b6d4', '#8b5cf6', '#ec4899'];
+        ctx.save();
+        for (let i = 0; i < N; i++) {
+          const angle = (i / N) * Math.PI * 2;
+          for (let band = 0; band < 4; band++) {
+            // Phase-shifted radius so spinning causes continuous outward/inward flow
+            const t = ((i / N) + band * 0.25) % 1;
+            const r = 68 + t * 385;
+            const dotR = 8 + Math.sin(t * Math.PI) * 20;
+            ctx.fillStyle = colors[band % colors.length];
+            ctx.beginPath();
+            ctx.arc(DISC_CX + Math.cos(angle) * r, DISC_CY + Math.sin(angle) * r, dotR, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+        ctx.restore();
+      }
+
+      function drawHypnoticSpiralPreset(ctx) {
+        fillDiscSurface('#f8fafc');
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(DISC_CX, DISC_CY, DISC_R - 6, 0, Math.PI * 2);
+        ctx.clip();
+
+        const arms = 3;
+        const turns = 3.2;
+        const steps = 260;
+
+        for (let arm = 0; arm < arms; arm++) {
+          const baseA = (arm / arms) * Math.PI * 2;
+          ctx.beginPath();
+          ctx.strokeStyle = arm % 2 === 0 ? '#0f172a' : '#2563eb';
+          ctx.lineWidth = 34;
+          ctx.lineCap = 'round';
+          for (let s = 0; s <= steps; s++) {
+            const p = s / steps;
+            const a = baseA + p * Math.PI * 2 * turns;
+            const r = p * (DISC_R + 20);
+            const x = DISC_CX + Math.cos(a) * r;
+            const y = DISC_CY + Math.sin(a) * r;
+            if (s === 0) ctx.moveTo(x, y);
+            else ctx.lineTo(x, y);
+          }
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      function drawBenhamPreset(ctx) {
+        fillDiscSurface('#ffffff');
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(DISC_CX, DISC_CY, DISC_R - 4, 0, Math.PI * 2);
+        ctx.clip();
+
+        // Classic half-black disc
+        ctx.fillStyle = '#09090b';
+        ctx.beginPath();
+        ctx.moveTo(DISC_CX, DISC_CY);
+        ctx.arc(DISC_CX, DISC_CY, DISC_R, Math.PI, Math.PI * 2);
+        ctx.closePath();
+        ctx.fill();
+
+        // 4 groups of 3 concentric black 45-degree arcs on the white half
+        ctx.strokeStyle = '#09090b';
+        ctx.lineWidth = 13;
+        ctx.lineCap = 'butt';
+        const groups = [
+          { startDeg: 0, radii: [105, 132, 159] },
+          { startDeg: 45, radii: [195, 222, 249] },
+          { startDeg: 90, radii: [285, 312, 339] },
+          { startDeg: 135, radii: [375, 402, 429] }
+        ];
+        for (const g of groups) {
+          const a0 = (g.startDeg * Math.PI) / 180;
+          const a1 = ((g.startDeg + 45) * Math.PI) / 180;
+          for (const r of g.radii) {
+            ctx.beginPath();
+            ctx.arc(DISC_CX, DISC_CY, r, a0, a1);
+            ctx.stroke();
+          }
+        }
+        ctx.restore();
+      }
+
+      function drawNewtonPreset(ctx) {
+        fillDiscSurface('#ffffff');
+        // Classic 7-color spectral wheel (repeated twice = 14 wedges for smooth optical blending)
+        const spectrum = [
+          '#ef4444', // Red
+          '#f97316', // Orange
+          '#facc15', // Yellow
+          '#22c55e', // Green
+          '#06b6d4', // Cyan
+          '#3b82f6', // Blue
+          '#8b5cf6'  // Violet
+        ];
+        const total = spectrum.length * 2;
+        const step = (Math.PI * 2) / total;
+        ctx.save();
+        for (let i = 0; i < total; i++) {
+          ctx.beginPath();
+          ctx.moveTo(DISC_CX, DISC_CY);
+          ctx.arc(DISC_CX, DISC_CY, DISC_R - 4, i * step, (i + 1) * step + 0.004);
+          ctx.closePath();
+          ctx.fillStyle = spectrum[i % spectrum.length];
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+
+      function drawMandalaPreset(ctx) {
+        fillDiscSurface('#111827');
+        ctx.save();
+
+        // Outer ring: 13 neon petals (drifts backward relative to 12-slice sync)
+        for (let i = 0; i < 13; i++) {
+          const a = (i / 13) * Math.PI * 2;
+          ctx.save();
+          ctx.translate(DISC_CX, DISC_CY);
+          ctx.rotate(a);
+          ctx.translate(0, -375);
+          ctx.rotate(i * 0.28);
+          drawShapePrimitive(ctx, 'petal', 0, 0, 44, '#38bdf8');
+          ctx.restore();
+        }
+
+        // Middle ring: 11 orbiting pink stars (drifts forward)
+        for (let i = 0; i < 11; i++) {
+          const a = (i / 11) * Math.PI * 2;
+          ctx.save();
+          ctx.translate(DISC_CX, DISC_CY);
+          ctx.rotate(a);
+          ctx.translate(0, -235);
+          ctx.rotate(-i * 0.45);
+          drawShapePrimitive(ctx, 'star', 0, 0, 34, '#ec4899');
+          ctx.restore();
+        }
+
+        // Inner ring: 12 synchronized amber triangles pulsing in place
+        for (let i = 0; i < 12; i++) {
+          const a = (i / 12) * Math.PI * 2;
+          const pulse = 1 + Math.sin((i / 12) * Math.PI * 2) * 0.35;
+          ctx.save();
+          ctx.translate(DISC_CX, DISC_CY);
+          ctx.rotate(a);
+          ctx.translate(0, -115);
+          drawShapePrimitive(ctx, 'triangle', 0, 0, 22 * pulse, '#f59e0b');
+          ctx.restore();
+        }
+        ctx.restore();
+      }
+
+      // ============================================================
+      // SHAPE PRIMITIVES
+      // ============================================================
+      function drawShapePrimitive(ctx, type, x, y, size, color) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.fillStyle = color;
+        ctx.strokeStyle = color;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+
+        switch (type) {
+          case 'circle':
+            ctx.beginPath();
+            ctx.arc(0, 0, size, 0, Math.PI * 2);
+            ctx.fill();
+            break;
+
+          case 'ring':
+            ctx.lineWidth = Math.max(4, size * 0.28);
+            ctx.beginPath();
+            ctx.arc(0, 0, size * 0.85, 0, Math.PI * 2);
+            ctx.stroke();
+            break;
+
+          case 'square':
+            ctx.beginPath();
+            ctx.roundRect(-size * 0.85, -size * 0.85, size * 1.7, size * 1.7, size * 0.2);
+            ctx.fill();
+            break;
+
+          case 'triangle':
+            ctx.beginPath();
+            ctx.moveTo(0, -size);
+            ctx.lineTo(size * 0.9, size * 0.78);
+            ctx.lineTo(-size * 0.9, size * 0.78);
+            ctx.closePath();
+            ctx.fill();
+            break;
+
+          case 'star': {
+            const spikes = 5;
+            const outerR = size;
+            const innerR = size * 0.46;
+            ctx.beginPath();
+            for (let i = 0; i < spikes * 2; i++) {
+              const r = i % 2 === 0 ? outerR : innerR;
+              const a = (i * Math.PI) / spikes - Math.PI / 2;
+              if (i === 0) ctx.moveTo(Math.cos(a) * r, Math.sin(a) * r);
+              else ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+            }
+            ctx.closePath();
+            ctx.fill();
+            break;
+          }
+
+          case 'petal':
+            ctx.beginPath();
+            ctx.moveTo(0, -size * 1.15);
+            ctx.quadraticCurveTo(size * 0.85, -size * 0.2, 0, size * 1.05);
+            ctx.quadraticCurveTo(-size * 0.85, -size * 0.2, 0, -size * 1.15);
+            ctx.closePath();
+            ctx.fill();
+            break;
+
+          case 'arrow':
+            ctx.beginPath();
+            ctx.moveTo(0, -size);
+            ctx.lineTo(size * 0.75, -size * 0.05);
+            ctx.lineTo(size * 0.28, -size * 0.05);
+            ctx.lineTo(size * 0.28, size * 0.95);
+            ctx.lineTo(-size * 0.28, size * 0.95);
+            ctx.lineTo(-size * 0.28, -size * 0.05);
+            ctx.lineTo(-size * 0.75, -size * 0.05);
+            ctx.closePath();
+            ctx.fill();
+            break;
+
+          case 'arc':
+            ctx.lineWidth = Math.max(6, size * 0.34);
+            ctx.beginPath();
+            ctx.arc(0, 0, size * 0.95, Math.PI * 1.15, Math.PI * 1.85);
+            ctx.stroke();
+            break;
+
+          case 'heart':
+            ctx.beginPath();
+            ctx.moveTo(0, size * 0.85);
+            ctx.bezierCurveTo(-size * 1.15, size * 0.1, -size * 1.05, -size * 0.95, 0, -size * 0.35);
+            ctx.bezierCurveTo(size * 1.05, -size * 0.95, size * 1.15, size * 0.1, 0, size * 0.85);
+            ctx.closePath();
+            ctx.fill();
+            break;
+
+          case 'diamond':
+            ctx.beginPath();
+            ctx.moveTo(0, -size * 1.1);
+            ctx.lineTo(size * 0.78, 0);
+            ctx.lineTo(0, size * 1.1);
+            ctx.lineTo(-size * 0.78, 0);
+            ctx.closePath();
+            ctx.fill();
+            break;
+
+          case 'hexagon':
+            ctx.beginPath();
+            for (let i = 0; i < 6; i++) {
+              const a = (i * Math.PI) / 3 - Math.PI / 2;
+              const px = Math.cos(a) * size;
+              const py = Math.sin(a) * size;
+              if (i === 0) ctx.moveTo(px, py);
+              else ctx.lineTo(px, py);
+            }
+            ctx.closePath();
+            ctx.fill();
+            break;
+
+          case 'moon':
+            ctx.beginPath();
+            ctx.arc(0, 0, size * 0.95, 0.35 * Math.PI, 1.65 * Math.PI, false);
+            ctx.arc(size * 0.36, 0, size * 0.76, 1.55 * Math.PI, 0.45 * Math.PI, true);
+            ctx.closePath();
+            ctx.fill();
+            break;
+
+          case 'cross': {
+            const arm = size * 0.36;
+            const len = size * 0.95;
+            ctx.beginPath();
+            ctx.roundRect(-arm, -len, arm * 2, len * 2, arm * 0.4);
+            ctx.roundRect(-len, -arm, len * 2, arm * 2, arm * 0.4);
+            ctx.fill();
+            break;
+          }
+
+          case 'spiral':
+            ctx.lineWidth = Math.max(3.5, size * 0.16);
+            ctx.beginPath();
+            for (let s = 0; s <= 40; s++) {
+              const t = s / 40;
+              const a = t * Math.PI * 4.5;
+              const r = t * size * 0.95;
+              const px = Math.cos(a) * r;
+              const py = Math.sin(a) * r;
+              if (s === 0) ctx.moveTo(px, py);
+              else ctx.lineTo(px, py);
+            }
+            ctx.stroke();
+            break;
+
+          case 'drop':
+            ctx.beginPath();
+            ctx.moveTo(0, -size * 1.1);
+            ctx.bezierCurveTo(size * 0.95, -size * 0.05, size * 0.85, size * 0.95, 0, size * 0.95);
+            ctx.bezierCurveTo(-size * 0.85, size * 0.95, -size * 0.95, -size * 0.05, 0, -size * 1.1);
+            ctx.closePath();
+            ctx.fill();
+            break;
+
+          case 'bolt':
+            ctx.beginPath();
+            ctx.moveTo(size * 0.18, -size * 1.05);
+            ctx.lineTo(-size * 0.65, size * 0.08);
+            ctx.lineTo(-size * 0.04, size * 0.08);
+            ctx.lineTo(-size * 0.22, size * 1.05);
+            ctx.lineTo(size * 0.65, -size * 0.12);
+            ctx.lineTo(size * 0.04, -size * 0.12);
+            ctx.closePath();
+            ctx.fill();
+            break;
+        }
+        ctx.restore();
+      }
+
+      // Compute all copies of a shape placement on the disc
+      function getShapePlacements(baseRadius, baseAngle) {
+        const count = state.shapeCount;
+        const placements = [];
+        for (let i = 0; i < count; i++) {
+          const frac = count > 1 ? i / count : 0;
+          const a = baseAngle + frac * Math.PI * 2;
+          let r = baseRadius;
+          let rot = a + Math.PI / 2;
+
+          if (state.motionMode === 'spiralOut' && count > 1) {
+            const span = Math.min(220, DISC_R - 70);
+            const minR = Math.max(48, baseRadius - span * 0.45);
+            r = Math.min(DISC_R - 24, minR + frac * span);
+          } else if (state.motionMode === 'wave' && count > 1) {
+            const amp = Math.min(75, baseRadius * 0.35, DISC_R - baseRadius - 20);
+            r = Math.max(45, Math.min(DISC_R - 22, baseRadius + Math.sin(frac * Math.PI * 2) * amp));
+          } else if (state.motionMode === 'selfSpin' && count > 1) {
+            rot = a + Math.PI / 2 + frac * Math.PI * 2;
+          }
+
+          placements.push({
+            x: DISC_CX + Math.cos(a) * r,
+            y: DISC_CY + Math.sin(a) * r,
+            rot
+          });
+        }
+        return placements;
+      }
+
+      function commitShapePlacement(baseRadius, baseAngle) {
+        saveUndoState();
+        const items = getShapePlacements(baseRadius, baseAngle);
+        discCtx.save();
+        discCtx.beginPath();
+        discCtx.arc(DISC_CX, DISC_CY, DISC_R, 0, Math.PI * 2);
+        discCtx.clip();
+
+        for (const item of items) {
+          discCtx.save();
+          discCtx.translate(item.x, item.y);
+          discCtx.rotate(item.rot);
+          drawShapePrimitive(discCtx, state.shapeType, 0, 0, state.shapeSize, state.color);
+          discCtx.restore();
+        }
+        discCtx.restore();
+        state.gridSlices = state.shapeCount > 1 ? state.shapeCount : state.gridSlices;
+      }
+
+      // ============================================================
+      // UNDO STACK
+      // ============================================================
+      function saveUndoState() {
+        const snap = document.createElement('canvas');
+        snap.width = DISC_SIZE;
+        snap.height = DISC_SIZE;
+        snap.getContext('2d').drawImage(discCanvas, 0, 0);
+        state.undoStack.push(snap);
+        if (state.undoStack.length > state.maxUndo) {
+          state.undoStack.shift();
+        }
+        updateUndoButton();
+      }
+
+      function performUndo() {
+        if (state.undoStack.length === 0) return;
+        const snap = state.undoStack.pop();
+        discCtx.clearRect(0, 0, DISC_SIZE, DISC_SIZE);
+        discCtx.drawImage(snap, 0, 0);
+        updateUndoButton();
+        showToast('בוטלה הפעולה האחרונה');
+      }
+
+      function updateUndoButton() {
+        document.getElementById('btnUndo').disabled = state.undoStack.length === 0;
+      }
+
+      // ============================================================
+      // COORDINATE TRANSFORMS (SCREEN <-> DISC LOCAL)
+      // ============================================================
+      function screenToDiscLocal(clientX, clientY, wheelAngle) {
+        const rect = viewCanvas.getBoundingClientRect();
+        const cx = rect.left + rect.width / 2;
+        const cy = rect.top + rect.height / 2;
+        // Displayed disc radius in CSS px
+        const dispRadius = (rect.width / 2) * 0.90;
+        const scale = DISC_R / dispRadius;
+
+        const dx = (clientX - cx) * scale;
+        const dy = (clientY - cy) * scale;
+
+        // Rotate by -wheelAngle into disc-local space
+        const cos = Math.cos(-wheelAngle);
+        const sin = Math.sin(-wheelAngle);
+        return {
+          x: DISC_CX + dx * cos - dy * sin,
+          y: DISC_CY + dx * sin + dy * cos,
+          r: Math.hypot(dx, dy),
+          localAngle: Math.atan2(dx * sin + dy * cos, dx * cos - dy * sin)
+        };
+      }
+
+      function drawStrokeSegment(x0, y0, x1, y1) {
+        const isEraser = state.drawTool === 'eraser';
+        const strokeColor = isEraser ? state.surfaceColor : state.color;
+        const pressureScale = state.pointerPressure || 1;
+        const width = (isEraser ? state.brushSize * 1.8 : state.brushSize) * pressureScale;
+        const sym = state.symmetry;
+
+        discCtx.save();
+        discCtx.beginPath();
+        discCtx.arc(DISC_CX, DISC_CY, DISC_R, 0, Math.PI * 2);
+        discCtx.clip();
+
+        discCtx.strokeStyle = strokeColor;
+        discCtx.fillStyle = strokeColor;
+        discCtx.lineWidth = width;
+        discCtx.lineCap = 'round';
+        discCtx.lineJoin = 'round';
+
+        const dx0 = x0 - DISC_CX;
+        const dy0 = y0 - DISC_CY;
+        const dx1 = x1 - DISC_CX;
+        const dy1 = y1 - DISC_CY;
+
+        for (let k = 0; k < sym; k++) {
+          const a = (k / sym) * Math.PI * 2;
+          const cos = Math.cos(a);
+          const sin = Math.sin(a);
+
+          const rx0 = DISC_CX + dx0 * cos - dy0 * sin;
+          const ry0 = DISC_CY + dx0 * sin + dy0 * cos;
+          const rx1 = DISC_CX + dx1 * cos - dy1 * sin;
+          const ry1 = DISC_CY + dx1 * sin + dy1 * cos;
+
+          if (Math.hypot(rx1 - rx0, ry1 - ry0) < 0.5) {
+            discCtx.beginPath();
+            discCtx.arc(rx1, ry1, width / 2, 0, Math.PI * 2);
+            discCtx.fill();
+          } else {
+            discCtx.beginPath();
+            discCtx.moveTo(rx0, ry0);
+            discCtx.lineTo(rx1, ry1);
+            discCtx.stroke();
+          }
+        }
+        discCtx.restore();
+      }
+
+      // Draw smooth arc when holding marker against a spinning wheel!
+      function drawSpinningArc(prevAngle, currAngle, screenX, screenY) {
+        const dAngle = currAngle - prevAngle;
+        const steps = Math.max(1, Math.min(32, Math.ceil(Math.abs(dAngle) / 0.025)));
+        let prevPt = { x: state.lastLocalX, y: state.lastLocalY };
+
+        for (let i = 1; i <= steps; i++) {
+          const a = prevAngle + (dAngle * i) / steps;
+          const pt = screenToDiscLocal(screenX, screenY, a);
+          if (pt.r <= DISC_R + 12 && prevPt.x !== null) {
+            drawStrokeSegment(prevPt.x, prevPt.y, pt.x, pt.y);
+          }
+          prevPt = pt;
+        }
+        state.lastLocalX = prevPt.x;
+        state.lastLocalY = prevPt.y;
+      }
+
+      // ============================================================
+      // POINTER INTERACTIONS ON THE WHEEL
+      // ============================================================
+      viewCanvas.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        viewCanvas.setPointerCapture(e.pointerId);
+        state.isPointerDown = true;
+        state.pointerScreenX = e.clientX;
+        state.pointerScreenY = e.clientY;
+        state.pointerPressure = e.pointerType === 'pen' && e.pressure > 0 ? Math.max(0.45, Math.min(1.65, e.pressure * 1.6)) : 1;
+
+        const pt = screenToDiscLocal(e.clientX, e.clientY, state.angle);
+        if (pt.r > DISC_R + 16) {
+          state.isPointerDown = false;
+          return;
+        }
+
+        if (state.activeTab === 'draw') {
+          saveUndoState();
+          drawStrokeSegment(pt.x, pt.y, pt.x, pt.y);
+          state.lastLocalX = pt.x;
+          state.lastLocalY = pt.y;
+        } else if (state.activeTab === 'shapes') {
+          state.shapePreview = { r: Math.min(DISC_R - 18, pt.r), angle: pt.localAngle };
+        }
+      });
+
+      viewCanvas.addEventListener('pointermove', (e) => {
+        if (!state.isPointerDown) return;
+        e.preventDefault();
+        state.pointerScreenX = e.clientX;
+        state.pointerScreenY = e.clientY;
+        state.pointerPressure = e.pointerType === 'pen' && e.pressure > 0 ? Math.max(0.45, Math.min(1.65, e.pressure * 1.6)) : 1;
+
+        const pt = screenToDiscLocal(e.clientX, e.clientY, state.angle);
+
+        if (state.activeTab === 'draw') {
+          if (state.lastLocalX !== null && pt.r <= DISC_R + 24) {
+            drawStrokeSegment(state.lastLocalX, state.lastLocalY, pt.x, pt.y);
+          }
+          state.lastLocalX = pt.x;
+          state.lastLocalY = pt.y;
+        } else if (state.activeTab === 'shapes') {
+          state.shapePreview = { r: Math.min(DISC_R - 18, pt.r), angle: pt.localAngle };
+        }
+      });
+
+      function endPointer(e) {
+        if (!state.isPointerDown) return;
+        if (state.activeTab === 'shapes' && state.shapePreview) {
+          commitShapePlacement(state.shapePreview.r, state.shapePreview.angle);
+          state.shapePreview = null;
+        }
+        state.isPointerDown = false;
+        state.lastLocalX = null;
+        state.lastLocalY = null;
+        try { viewCanvas.releasePointerCapture(e.pointerId); } catch (_) {}
+      }
+
+      viewCanvas.addEventListener('pointerup', endPointer);
+      viewCanvas.addEventListener('pointercancel', endPointer);
+
+      // ============================================================
+      // REALISTIC OPTICAL RENDERING ENGINE
+      // ============================================================
+      function resizeCanvas() {
+        const rect = stageContainer.getBoundingClientRect();
+        const pad = window.innerWidth < 640 ? 14 : 28;
+        const cssSize = Math.max(220, Math.floor(Math.min(rect.width - pad, rect.height - pad)));
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+        state.viewCssSize = cssSize;
+        viewCanvas.style.width = cssSize + 'px';
+        viewCanvas.style.height = cssSize + 'px';
+        viewCanvas.width = Math.floor(cssSize * dpr);
+        viewCanvas.height = Math.floor(cssSize * dpr);
+        viewCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      function renderWheelFrame(displayAngle, angularVelRadPerSec) {
+        const size = state.viewCssSize;
+        const cx = size / 2;
+        const cy = size / 2;
+        const outerPlatterR = size * 0.485;
+        const dispDiscR = size * 0.45;
+
+        viewCtx.clearRect(0, 0, size, size);
+
+        // 1. Realistic potter's wheel metallic platter & shadow
+        viewCtx.save();
+        viewCtx.shadowColor = 'rgba(0, 0, 0, 0.65)';
+        viewCtx.shadowBlur = 24;
+        viewCtx.shadowOffsetY = 8;
+        const rimGrad = viewCtx.createLinearGradient(cx - outerPlatterR, cy - outerPlatterR, cx + outerPlatterR, cy + outerPlatterR);
+        rimGrad.addColorStop(0, '#475569');
+        rimGrad.addColorStop(0.45, '#1e293b');
+        rimGrad.addColorStop(1, '#64748b');
+        viewCtx.beginPath();
+        viewCtx.arc(cx, cy, outerPlatterR, 0, Math.PI * 2);
+        viewCtx.fillStyle = rimGrad;
+        viewCtx.fill();
+        viewCtx.restore();
+
+        // Subtle inner bevel ring
+        viewCtx.beginPath();
+        viewCtx.arc(cx, cy, dispDiscR + 2.5, 0, Math.PI * 2);
+        viewCtx.strokeStyle = 'rgba(15, 23, 42, 0.85)';
+        viewCtx.lineWidth = 4;
+        viewCtx.stroke();
+
+        // 2. Disc artwork with TRUE multi-subframe rotational motion blur!
+        // Calculate shutter exposure sweep angle (dThetaBlur)
+        let exposureSec = state.shutterSec;
+        if (state.opticsMode === 'eye') {
+          // Human persistence of vision (~1/45s to 1/24s effective integration window)
+          exposureSec = 0.028;
+        }
+
+        const blurSweep = angularVelRadPerSec * exposureSec;
+        const absSweep = Math.abs(blurSweep);
+
+        // Determine number of angular samples for smooth, artifact-free rotational blur
+        let samples = 1;
+        if (absSweep > 0.015) {
+          samples = Math.min(28, Math.max(3, Math.ceil(absSweep / 0.035)));
+        }
+
+        viewCtx.save();
+        viewCtx.beginPath();
+        viewCtx.arc(cx, cy, dispDiscR, 0, Math.PI * 2);
+        viewCtx.clip();
+
+        const drawSize = dispDiscR * 2 * (DISC_SIZE / (DISC_R * 2));
+        const halfDraw = drawSize / 2;
+
+        for (let i = 0; i < samples; i++) {
+          // Exact uniform mathematical average using alpha = 1 / (i + 1)
+          const t = samples === 1 ? 0 : i / (samples - 1);
+          const sampleAngle = displayAngle - blurSweep * (1 - t);
+
+          viewCtx.save();
+          viewCtx.globalAlpha = 1 / (i + 1);
+          viewCtx.translate(cx, cy);
+          viewCtx.rotate(sampleAngle);
+          viewCtx.drawImage(discCanvas, -halfDraw, -halfDraw, drawSize, drawSize);
+          viewCtx.restore();
+        }
+
+        // 3. Optional Radial Guide Grid (rotates with wheel)
+        if (state.showGrid) {
+          viewCtx.save();
+          viewCtx.translate(cx, cy);
+          viewCtx.rotate(displayAngle);
+          viewCtx.strokeStyle = state.surfaceColor === '#111827'
+            ? 'rgba(148, 163, 184, 0.25)'
+            : 'rgba(15, 23, 42, 0.16)';
+          viewCtx.lineWidth = 1;
+          viewCtx.setLineDash([4, 4]);
+
+          const slices = state.activeTab === 'shapes' && state.shapeCount > 1
+            ? state.shapeCount
+            : (state.symmetry > 1 ? state.symmetry : state.gridSlices);
+
+          for (let i = 0; i < slices; i++) {
+            const a = (i / slices) * Math.PI * 2;
+            viewCtx.beginPath();
+            viewCtx.moveTo(0, 0);
+            viewCtx.lineTo(Math.cos(a) * dispDiscR, Math.sin(a) * dispDiscR);
+            viewCtx.stroke();
+          }
+          for (const frac of [0.33, 0.66]) {
+            viewCtx.beginPath();
+            viewCtx.arc(0, 0, dispDiscR * frac, 0, Math.PI * 2);
+            viewCtx.stroke();
+          }
+          viewCtx.restore();
+        }
+
+        // 4. Live Shape Ghost Preview while dragging
+        if (state.shapePreview) {
+          const items = getShapePlacements(state.shapePreview.r, state.shapePreview.angle);
+          const scaleToView = dispDiscR / DISC_R;
+          viewCtx.save();
+          viewCtx.globalAlpha = 0.68;
+          viewCtx.translate(cx, cy);
+          viewCtx.rotate(displayAngle);
+          for (const item of items) {
+            viewCtx.save();
+            viewCtx.translate((item.x - DISC_CX) * scaleToView, (item.y - DISC_CY) * scaleToView);
+            viewCtx.rotate(item.rot);
+            drawShapePrimitive(viewCtx, state.shapeType, 0, 0, state.shapeSize * scaleToView, state.color);
+            viewCtx.restore();
+          }
+          viewCtx.restore();
+        }
+
+        // Subtle overhead studio sheen (stationary light reflection on disc)
+        const sheen = viewCtx.createRadialGradient(cx - dispDiscR * 0.3, cy - dispDiscR * 0.35, 10, cx, cy, dispDiscR * 1.15);
+        sheen.addColorStop(0, 'rgba(255, 255, 255, 0.10)');
+        sheen.addColorStop(0.55, 'rgba(255, 255, 255, 0)');
+        sheen.addColorStop(1, 'rgba(0, 0, 0, 0.08)');
+        viewCtx.fillStyle = sheen;
+        viewCtx.fillRect(cx - dispDiscR, cy - dispDiscR, dispDiscR * 2, dispDiscR * 2);
+
+        viewCtx.restore(); // end disc clip
+
+        // 5. Center Brass/Steel Spindle Pin
+        const pinR = Math.max(6, size * 0.018);
+        const pinGrad = viewCtx.createRadialGradient(cx - pinR * 0.3, cy - pinR * 0.3, 1, cx, cy, pinR);
+        pinGrad.addColorStop(0, '#e2e8f0');
+        pinGrad.addColorStop(0.6, '#64748b');
+        pinGrad.addColorStop(1, '#1e293b');
+        viewCtx.beginPath();
+        viewCtx.arc(cx, cy, pinR, 0, Math.PI * 2);
+        viewCtx.fillStyle = pinGrad;
+        viewCtx.fill();
+        viewCtx.strokeStyle = 'rgba(0,0,0,0.4)';
+        viewCtx.lineWidth = 1;
+        viewCtx.stroke();
+      }
+
+      // ============================================================
+      // ANIMATION LOOP
+      // ============================================================
+      function animate(ts) {
+        if (!state.lastFrameTs) state.lastFrameTs = ts;
+        const dt = Math.min(0.05, (ts - state.lastFrameTs) / 1000);
+        state.lastFrameTs = ts;
+
+        // Smooth physical inertia for potter's wheel RPM
+        const desiredRpm = state.isSpinning ? state.targetRpm : 0;
+        const inertia = state.isSpinning ? 6.5 : 4.2;
+        state.currentRpm += (desiredRpm - state.currentRpm) * Math.min(1, dt * inertia);
+        if (Math.abs(state.currentRpm - desiredRpm) < 0.08) {
+          state.currentRpm = desiredRpm;
+        }
+
+        const omega = (state.currentRpm * Math.PI * 2) / 60 * state.direction;
+        const prevAngle = state.angle;
+        state.angle = (state.angle + omega * dt) % (Math.PI * 2000);
+
+        // Live-spin drawing (holding marker on spinning wheel!)
+        if (state.isPointerDown && state.activeTab === 'draw' && Math.abs(state.currentRpm) >= 0.5) {
+          drawSpinningArc(prevAngle, state.angle, state.pointerScreenX, state.pointerScreenY);
+        }
+
+        // Camera Shutter Sampling vs Continuous Eye Mode
+        let shouldRedraw = false;
+        if (state.opticsMode === 'eye' || !state.isSpinning || state.isPointerDown || state.shapePreview) {
+          state.renderedAngle = state.angle;
+          shouldRedraw = true;
+        } else {
+          state.cameraAccumSec += dt;
+          const frameInterval = 1 / state.cameraFps;
+          if (state.cameraAccumSec >= frameInterval) {
+            state.cameraAccumSec %= frameInterval;
+            state.renderedAngle = state.angle;
+            shouldRedraw = true;
+          }
+        }
+
+        if (shouldRedraw) {
+          renderWheelFrame(state.renderedAngle, omega);
+        }
+
+        // Update live RPM badge
+        const roundedRpm = Math.round(state.currentRpm);
+        document.getElementById('rpmBadge').textContent = `${roundedRpm} RPM`;
+        const dot = document.getElementById('spinDot');
+        if (roundedRpm > 0) {
+          dot.className = 'w-2 h-2 rounded-full bg-emerald-400 live-dot';
+        } else {
+          dot.className = 'w-2 h-2 rounded-full bg-slate-500';
+        }
+
+        requestAnimationFrame(animate);
+      }
+
+      // ============================================================
+      // UI WIRING & HELPERS
+      // ============================================================
+      let toastTimer = null;
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.remove('opacity-0', 'translate-y-2');
+        el.classList.add('opacity-100', 'translate-y-0');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          el.classList.remove('opacity-100', 'translate-y-0');
+          el.classList.add('opacity-0', 'translate-y-2');
+        }, 2100);
+      }
+
+      function buildColorSwatches(containerId) {
+        const container = document.getElementById(containerId);
+        container.innerHTML = '';
+        PALETTE.forEach((c) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.title = c.name;
+          btn.dataset.color = c.hex;
+          btn.className = `swatch-btn w-7 h-7 sm:w-8 sm:h-8 rounded-full border border-white/25 ${c.hex === state.color ? 'active' : ''}`;
+          btn.style.backgroundColor = c.hex;
+          btn.addEventListener('click', () => {
+            state.color = c.hex;
+            if (state.drawTool === 'eraser') {
+              setDrawTool('marker');
+            }
+            syncColorSwatches();
+          });
+          container.appendChild(btn);
+        });
+      }
+
+      function syncColorSwatches() {
+        document.querySelectorAll('.swatch-btn').forEach((btn) => {
+          btn.classList.toggle('active', btn.dataset.color.toLowerCase() === state.color.toLowerCase());
+        });
+        const cd = document.getElementById('customColorDraw');
+        const cs = document.getElementById('customColorShape');
+        if (cd) cd.value = state.color;
+        if (cs) cs.value = state.color;
+      }
+
+      function setDrawTool(tool) {
+        state.drawTool = tool;
+        document.getElementById('toolMarker').classList.toggle('active', tool === 'marker');
+        document.getElementById('toolEraser').classList.toggle('active', tool === 'eraser');
+      }
+
+      function setActiveTab(tab) {
+        state.activeTab = tab;
+        const map = { draw: 'panelDraw', shapes: 'panelShapes', optics: 'panelOptics' };
+        const tabs = { draw: 'tabDraw', shapes: 'tabShapes', optics: 'tabOptics' };
+
+        Object.keys(map).forEach((k) => {
+          const panel = document.getElementById(map[k]);
+          const btn = document.getElementById(tabs[k]);
+          const isActive = k === tab;
+          panel.classList.toggle('hidden', !isActive);
+          panel.classList.toggle('flex', isActive);
+          btn.classList.toggle('active', isActive);
+        });
+
+        const hint = document.getElementById('hintText');
+        if (tab === 'draw') {
+          hint.textContent = 'אפשר לצייר גם כשהגלגל מסתובב';
+        } else if (tab === 'shapes') {
+          hint.textContent = 'גע וגרור על הגלגל לשיבוץ צורות';
+        } else {
+          hint.textContent = 'כוון תריס ו-FPS כמו במצלמה אמיתית';
+        }
+      }
+
+      function updatePlayUI() {
+        const label = document.getElementById('playLabel');
+        const icon = document.getElementById('playIcon');
+        const btn = document.getElementById('btnPlayPause');
+        if (state.isSpinning) {
+          label.textContent = 'עצור';
+          icon.setAttribute('data-lucide', 'pause');
+          btn.classList.remove('bg-sky-500', 'hover:bg-sky-400');
+          btn.classList.add('bg-amber-400', 'hover:bg-amber-300');
+        } else {
+          label.textContent = 'סובב';
+          icon.setAttribute('data-lucide', 'play');
+          btn.classList.remove('bg-amber-400', 'hover:bg-amber-300');
+          btn.classList.add('bg-sky-500', 'hover:bg-sky-400');
+        }
+        lucide.createIcons();
+      }
+
+      function updateDirectionUI() {
+        const icon = document.getElementById('dirIcon');
+        icon.setAttribute('data-lucide', state.direction === 1 ? 'rotate-cw' : 'rotate-ccw');
+        lucide.createIcons();
+      }
+
+      function updateOpticsUI() {
+        document.getElementById('modeCamera').classList.toggle('active', state.opticsMode === 'camera');
+        document.getElementById('modeEye').classList.toggle('active', state.opticsMode === 'eye');
+        document.getElementById('cameraControls').classList.toggle('opacity-45', state.opticsMode === 'eye');
+        document.getElementById('cameraControls').classList.toggle('pointer-events-none', state.opticsMode === 'eye');
+
+        document.querySelectorAll('#fpsGroup button').forEach((b) => {
+          b.classList.toggle('active', Number(b.dataset.fps) === state.cameraFps);
+        });
+        document.querySelectorAll('#shutterGroup button').forEach((b) => {
+          b.classList.toggle('active', Number(b.dataset.shutter) === state.shutterSec);
+        });
+        document.querySelectorAll('#surfaceGroup button').forEach((b) => {
+          b.classList.toggle('active', b.dataset.surface === state.surfaceColor);
+        });
+
+        const badge = document.getElementById('opticsBadge');
+        if (state.opticsMode === 'eye') {
+          badge.textContent = 'עין אנושית';
+        } else {
+          const inv = Math.round(1 / state.shutterSec);
+          badge.textContent = `${state.cameraFps}fps • 1/${inv}`;
+        }
+      }
+
+      function setTargetRpm(val) {
+        const clamped = Math.max(0, Math.min(600, Math.round(val)));
+        state.targetRpm = clamped;
+        document.getElementById('rpmSlider').value = clamped;
+        document.getElementById('rpmValueText').textContent = `${clamped} RPM`;
+      }
+
+      function applyPreset(preset) {
+        saveUndoState();
+        state.surfaceColor = preset.surface;
+        state.gridSlices = preset.slices;
+        state.shapeCount = preset.slices;
+        document.getElementById('shapeCountSlider').value = preset.slices;
+        document.getElementById('shapeCountVal').textContent = preset.slices;
+
+        preset.draw(discCtx);
+
+        state.opticsMode = preset.opticsMode;
+        state.cameraFps = preset.cameraFps;
+        state.shutterSec = preset.shutterSec;
+        state.direction = preset.direction;
+        setTargetRpm(preset.rpm);
+        state.isSpinning = true;
+
+        updatePlayUI();
+        updateDirectionUI();
+        updateOpticsUI();
+        renderWheelFrame(state.angle, 0);
+        document.getElementById('presetsModal').classList.add('hidden');
+        showToast(`נטען: ${preset.title}`);
+      }
+
+      function populatePresetsModal() {
+        const list = document.getElementById('presetsList');
+        list.innerHTML = '';
+        PRESETS.forEach((p) => {
+          const card = document.createElement('button');
+          card.type = 'button';
+          card.className = 'text-right p-3 rounded-xl bg-slate-900/75 hover:bg-slate-800/90 border border-white/10 hover:border-sky-400/50 transition flex flex-col gap-1';
+          card.innerHTML = `
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-sm font-bold text-white">${p.title}</span>
+              <span class="text-[10px] px-2 py-0.5 rounded-full bg-sky-500/15 text-sky-300 border border-sky-400/25 shrink-0">${p.tag}</span>
+            </div>
+            <p class="text-xs text-slate-400 leading-relaxed">${p.subtitle}</p>
+          `;
+          card.addEventListener('click', () => applyPreset(p));
+          list.appendChild(card);
+        });
+      }
+
+      // ============================================================
+      // EVENT LISTENERS
+      // ============================================================
+      document.getElementById('tabDraw').addEventListener('click', () => setActiveTab('draw'));
+      document.getElementById('tabShapes').addEventListener('click', () => setActiveTab('shapes'));
+      document.getElementById('tabOptics').addEventListener('click', () => setActiveTab('optics'));
+
+      document.getElementById('toolMarker').addEventListener('click', () => setDrawTool('marker'));
+      document.getElementById('toolEraser').addEventListener('click', () => setDrawTool('eraser'));
+
+      ['customColorDraw', 'customColorShape'].forEach((id) => {
+        document.getElementById(id).addEventListener('input', (e) => {
+          state.color = e.target.value;
+          if (state.drawTool === 'eraser') setDrawTool('marker');
+          syncColorSwatches();
+        });
+      });
+
+      // Prevent iPad Safari pinch-zoom gesture on the studio canvas
+      document.addEventListener('gesturestart', (e) => e.preventDefault(), { passive: false });
+
+      document.getElementById('brushSizeSlider').addEventListener('input', (e) => {
+        state.brushSize = Number(e.target.value);
+        document.getElementById('brushSizeVal').textContent = state.brushSize;
+      });
+
+      document.querySelectorAll('#symmetryGroup button').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.symmetry = Number(btn.dataset.sym);
+          if (state.symmetry > 1) state.gridSlices = state.symmetry;
+          document.querySelectorAll('#symmetryGroup button').forEach((b) => {
+            b.classList.toggle('active', Number(b.dataset.sym) === state.symmetry);
+          });
+        });
+      });
+
+      document.querySelectorAll('#shapePicker button').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.shapeType = btn.dataset.shape;
+          document.querySelectorAll('#shapePicker button').forEach((b) => {
+            b.classList.toggle('active', b.dataset.shape === state.shapeType);
+          });
+        });
+      });
+
+      document.getElementById('shapeCountSlider').addEventListener('input', (e) => {
+        state.shapeCount = Number(e.target.value);
+        document.getElementById('shapeCountVal').textContent = state.shapeCount;
+        if (state.shapeCount > 1) state.gridSlices = state.shapeCount;
+      });
+
+      document.getElementById('shapeSizeSlider').addEventListener('input', (e) => {
+        state.shapeSize = Number(e.target.value);
+        document.getElementById('shapeSizeVal').textContent = state.shapeSize;
+      });
+
+      document.querySelectorAll('#motionModeGroup button').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.motionMode = btn.dataset.motion;
+          document.querySelectorAll('#motionModeGroup button').forEach((b) => {
+            b.classList.toggle('active', b.dataset.motion === state.motionMode);
+          });
+        });
+      });
+
+      // Spin bar controls
+      document.getElementById('btnPlayPause').addEventListener('click', () => {
+        state.isSpinning = !state.isSpinning;
+        if (state.isSpinning && state.targetRpm === 0) {
+          setTargetRpm(75);
+        }
+        updatePlayUI();
+      });
+
+      document.getElementById('rpmSlider').addEventListener('input', (e) => {
+        const val = Number(e.target.value);
+        setTargetRpm(val);
+        if (val > 0 && !state.isSpinning) {
+          state.isSpinning = true;
+          updatePlayUI();
+        }
+      });
+
+      document.getElementById('btnDir').addEventListener('click', () => {
+        state.direction *= -1;
+        updateDirectionUI();
+        showToast(state.direction === 1 ? 'כיוון: עם השעון' : 'כיוון: נגד השעון');
+      });
+
+      document.getElementById('btnSync').addEventListener('click', () => {
+        // Resonant phenakistoscope speed: RPM = (60 * FPS) / slices
+        const slices = Math.max(4, state.gridSlices || 12);
+        state.opticsMode = 'camera';
+        let syncedRpm = (60 * state.cameraFps) / slices;
+        while (syncedRpm > 420) syncedRpm /= 2;
+        setTargetRpm(syncedRpm);
+        state.isSpinning = true;
+        updatePlayUI();
+        updateOpticsUI();
+        showToast(`סונכרן ל-${Math.round(syncedRpm)} RPM (${slices} פריימים)`);
+      });
+
+      // Optics panel
+      document.getElementById('modeCamera').addEventListener('click', () => {
+        state.opticsMode = 'camera';
+        updateOpticsUI();
+      });
+
+      document.getElementById('modeEye').addEventListener('click', () => {
+        state.opticsMode = 'eye';
+        updateOpticsUI();
+      });
+
+      document.querySelectorAll('#fpsGroup button').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.cameraFps = Number(btn.dataset.fps);
+          updateOpticsUI();
+        });
+      });
+
+      document.querySelectorAll('#shutterGroup button').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.shutterSec = Number(btn.dataset.shutter);
+          updateOpticsUI();
+        });
+      });
+
+      document.querySelectorAll('#surfaceGroup button').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          saveUndoState();
+          state.surfaceColor = btn.dataset.surface;
+          fillDiscSurface(state.surfaceColor);
+          updateOpticsUI();
+          showToast('משטח הגלגל הוחלף ונוקה');
+        });
+      });
+
+      // Top bar actions
+      document.getElementById('btnGrid').addEventListener('click', () => {
+        state.showGrid = !state.showGrid;
+        document.getElementById('btnGrid').classList.toggle('bg-sky-500/25', state.showGrid);
+        document.getElementById('btnGrid').classList.toggle('text-sky-300', state.showGrid);
+        showToast(state.showGrid ? 'רשת חלוקה מוצגת' : 'רשת חלוקה מוסתרת');
+      });
+
+      document.getElementById('btnUndo').addEventListener('click', performUndo);
+
+      document.getElementById('btnClear').addEventListener('click', () => {
+        saveUndoState();
+        fillDiscSurface(state.surfaceColor);
+        showToast('הגלגל נוקה — מוכן לציור חדש');
+      });
+
+      document.getElementById('btnSave').addEventListener('click', () => {
+        const link = document.createElement('a');
+        link.download = 'optical-wheel.png';
+        link.href = discCanvas.toDataURL('image/png');
+        link.click();
+        showToast('תמונת הגלגל נשמרה');
+      });
+
+      document.getElementById('btnPresets').addEventListener('click', () => {
+        document.getElementById('presetsModal').classList.remove('hidden');
+      });
+
+      document.getElementById('btnClosePresets').addEventListener('click', () => {
+        document.getElementById('presetsModal').classList.add('hidden');
+      });
+
+      document.getElementById('presetsModal').addEventListener('click', (e) => {
+        if (e.target.id === 'presetsModal') {
+          document.getElementById('presetsModal').classList.add('hidden');
+        }
+      });
+
+      // ============================================================
+      // INITIALIZE
+      // ============================================================
+      buildColorSwatches('drawColors');
+      buildColorSwatches('shapeColors');
+      populatePresetsModal();
+      lucide.createIcons();
+
+      const ro = new ResizeObserver(resizeCanvas);
+      ro.observe(stageContainer);
+      window.addEventListener('resize', resizeCanvas);
+      resizeCanvas();
+
+      // Open directly with the LimbaTrip-inspired Rokuro Runner preset spinning!
+      applyPreset(PRESETS[0]);
+      state.undoStack = [];
+      updateUndoButton();
+
+      requestAnimationFrame(animate);
+    })();
+  </script>
+</body>
+</html>
